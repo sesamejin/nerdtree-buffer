@@ -1,0 +1,193 @@
+*nerdtree-buffer.txt*  Buffer list and management for NERDTree (vim9script)
+
+Author:  nerdtree-buffer contributors
+License: WTFPL (same as NERDTree)
+
+==============================================================================
+CONTENTS                                              *nerdtree-buffer-contents*
+
+    1. Intro...............................|nerdtree-buffer-intro|
+    2. Requirements........................|nerdtree-buffer-requirements|
+    3. Installation........................|nerdtree-buffer-install|
+    4. Mappings............................|nerdtree-buffer-mappings|
+    5. Commands............................|nerdtree-buffer-commands|
+    6. Menu integration....................|nerdtree-buffer-menu|
+    7. Options.............................|nerdtree-buffer-options|
+    8. Highlighting........................|nerdtree-buffer-highlight|
+    9. Limitations.........................|nerdtree-buffer-limits|
+
+==============================================================================
+1. Intro                                                *nerdtree-buffer-intro*
+
+nerdtree-buffer adds a buffer list section to the NERDTree window. It lists
+the buffers of the current Vim instance with their number, name, associated
+file and state flags:
+
+    [+]  buffer has unsaved changes
+    [%]  current buffer (in the window outside the tree)
+    [#]  alternate buffer
+    [=]  read-only buffer
+
+The section is rendered above the tree root. Opening keys behave exactly like
+the default NERDTree file-node keys. Buffer events (open, close, save, modify)
+refresh the section automatically, across all tabs and tree windows.
+
+The plugin is a standalone extension: no NERDTree source file is modified.
+
+==============================================================================
+2. Requirements                                  *nerdtree-buffer-requirements*
+
+- Vim 9.0 or later with |+vim9script| (check: `:echo has('vim9script')`)
+- NERDTree (https://github.com/preservim/nerdtree)
+
+Neovim is not supported.
+
+==============================================================================
+3. Installation                                      *nerdtree-buffer-install*
+
+With vim-plug: >
+    Plug 'preservim/nerdtree'
+    Plug '<your-name>/nerdtree-buffer'
+<
+Local development: >
+    set rtp+=/path/to/nerdtree-buffer
+<
+Or clone into ~/.vim/pack/plugins/start/nerdtree-buffer.
+
+Restart Vim and open :NERDTree. The buffer section appears automatically.
+
+==============================================================================
+4. Mappings                                          *nerdtree-buffer-mappings*
+
+All mappings below apply when the cursor is on a buffer list line. Keys are
+taken from your |g:NERDTreeMapActivateNode| etc. settings, so remapping
+NERDTree keys remaps these too. File/directory node behavior is unchanged.
+
+Opening (same semantics as default NERDTree):~
+
+    o / <CR> / double-click   open buffer in previous window, move cursor
+    go                        open buffer, keep cursor in tree
+    i                         open in horizontal split, move cursor
+    gi                        open in horizontal split, stay in tree
+    s                         open in vertical split, move cursor
+    gs                        open in vertical split, stay in tree
+    t                         open in new tab
+    T                         open in new tab, keep focus in current tab
+
+Management:~
+
+    d       delete buffer (:bdelete). If modified, asks Save/Discard/Cancel.
+            Config: |g:NERDTreeBufferMapDelete|
+    D       wipe out buffer (:bwipeout), same confirmation.
+            Config: |g:NERDTreeBufferMapWipeout|
+    r       rename buffer: prompts for a new name and runs |:file| in that
+            buffer. Does not move the file on disk.
+            Config: |g:NERDTreeBufferMapRename|
+    gb      toggle the buffer section. 'gb' is also NERDTree's core
+            jump-to-bookmarks key: on a buffer line (or while the section is
+            hidden) it toggles the section; elsewhere the original
+            jump-to-bookmarks behavior is preserved.
+            Config: |g:NERDTreeBufferMapToggle|
+    m       open the buffer operations menu (see |nerdtree-buffer-menu|)
+
+==============================================================================
+5. Commands                                          *nerdtree-buffer-commands*
+
+:NERDTreeBufferToggle                       *NERDTreeBufferToggle*
+    Show/hide the buffer section (same as gb).
+
+:NERDTreeBufferScope [all|tab]              *NERDTreeBufferScope*
+    Set which buffers are listed. Without argument, cycles between
+    'all' (every buffer) and 'tab' (only buffers used in the current
+    tabpage's windows). See |g:NERDTreeBufferScope|.
+
+:NERDTreeBufferRefresh                      *NERDTreeBufferRefresh*
+    Immediately refresh the buffer section in every visible tree window.
+
+==============================================================================
+6. Menu integration                                    *nerdtree-buffer-menu*
+
+On a file node whose file has a loaded buffer, the NERDTree menu (m) gains a
+"(b)uffer operations" submenu with: open, split, vsplit, tab, delete, wipeout,
+rename.
+
+On a buffer list line, pressing m opens the buffer operations menu directly.
+
+==============================================================================
+7. Options                                            *nerdtree-buffer-options*
+
+Set these in your vimrc. Defaults shown.
+
+*g:NERDTreeBufferShowSection* >
+    let g:NERDTreeBufferShowSection = 1
+<   Show the section when a tree is rendered.
+
+*g:NERDTreeBufferShowUnlisted* >
+    let g:NERDTreeBufferShowUnlisted = 0
+<   Also list unlisted buffers.
+
+*g:NERDTreeBufferIgnore* >
+    let g:NERDTreeBufferIgnore = ['quickfix', 'help', 'terminal']
+<   Buffer types ('buftype' values) to hide. Possible values include:
+    quickfix, help, terminal, nofile, nowrite, acwrite, prompt, popup.
+    Set [] to list everything.
+
+*g:NERDTreeBufferNameStyle* >
+    let g:NERDTreeBufferNameStyle = 'tail'
+<   'tail': file name only. 'full': full path. Unnamed buffers show [No Name].
+
+*g:NERDTreeBufferSort* >
+    let g:NERDTreeBufferSort = 'bufnr'
+<   Sort by buffer number ('bufnr') or by name ('name').
+
+*g:NERDTreeBufferGroupByWindow* >
+    let g:NERDTreeBufferGroupByWindow = 0
+<   1: group buffers by the windows of the current tabpage. Buffers shown in
+    no window appear under a "no window" group. A buffer displayed in several
+    windows is listed once per window.
+
+*g:NERDTreeBufferScope* >
+    let g:NERDTreeBufferScope = 'all'
+<   'all': list every (non-ignored) buffer. 'tab': list only buffers that
+    appear in a window of the current tabpage. Toggle with
+    |:NERDTreeBufferScope|.
+
+*g:NERDTreeBufferDeleteConfirm* >
+    let g:NERDTreeBufferDeleteConfirm = 1
+<   1: confirm before deleting/wiping a modified buffer. 0: force without
+    asking (discards changes).
+
+*g:NERDTreeBufferMapDelete* / *g:NERDTreeBufferMapWipeout* /
+*g:NERDTreeBufferMapRename* / *g:NERDTreeBufferMapToggle* >
+    let g:NERDTreeBufferMapDelete  = 'd'
+    let g:NERDTreeBufferMapWipeout = 'D'
+    let g:NERDTreeBufferMapRename  = 'r'
+    let g:NERDTreeBufferMapToggle  = 'gb'
+<   Keys for the management mappings.
+
+==============================================================================
+8. Highlighting                                    *nerdtree-buffer-highlight*
+
+    NERDTreeBufferHeader     section title   -> NERDTreeBookmarksHeader
+    NERDTreeBufferGroup      group title     -> NERDTreeBookmarksHeader
+    NERDTreeBufferNr         buffer number   -> NERDTreeFileNode
+    NERDTreeBufferModified   [+] flag        -> DiffAdd
+    NERDTreeBufferCurrent    [%] flag        -> NERDTreeFileNode
+    NERDTreeBufferAlternate  [#] flag        -> NERDTreeFileNode
+    NERDTreeBufferReadOnly   [=] flag        -> NERDTreeRO
+
+Override with |:hi-link|, e.g. >
+    hi link NERDTreeBufferModified ErrorMsg
+<
+==============================================================================
+9. Limitations                                        *nerdtree-buffer-limits*
+
+- Hooks NERDTree's internal UI.render prototype; re-run the test suite after
+  major NERDTree upgrades.
+- If another plugin already binds an 'all' scope key, registration of that
+  key is skipped with a warning in |:messages|.
+- Renaming changes the buffer name only (:file), not the file on disk.
+- Vim 9 only; no Neovim support.
+
+==============================================================================
+ vim:tw=78:ts=8:ft=help:norl:

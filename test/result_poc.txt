@@ -1,0 +1,14 @@
+PASS nerdtree opened
+PASS buffer section header present
+PASS buffer a listed with [+] flag
+PASS buffer b listed
+PASS section above root line
+PASS o opens buffer b in prev window
+PASS bdelete removed buffer a
+PASS section auto-refreshed after delete
+PASS section auto-refreshed after badd
+PASS [+] cleared after write
+PASS real file node found below root
+PASS default o still opens file node
+PASS i opens split
+PASS i moves cursor into new split

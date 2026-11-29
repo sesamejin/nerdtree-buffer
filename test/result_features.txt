@@ -1,0 +1,72 @@
+PASS setup: nerdtree open
+PASS setup: keymaps registered
+PASS layout: section above updir
+PASS layout: updir above root
+PASS flag [+] on modified a
+PASS flag [%] on current b
+PASS flag [#] on alternate (tree window alt = b)
+PASS flag [=] on readonly a
+PASS ignore: quickfix not listed
+PASS ignore: help not listed
+PASS showUnlisted=1 shows unlisted
+PASS showUnlisted=0 hides unlisted
+PASS nameStyle=full shows full name
+PASS sort=name orders a before z
+PASS sort=bufnr orders z before a
+PASS group: window headers present
+PASS group: window 2 shows a.txt
+PASS group: window 3 shows b.txt
+PASS group: no-window group has c.txt
+PASS group: off removes headers
+PASS scope=tab: tab2 lists its d.txt
+PASS scope=tab: tab2 hides unshown c.txt
+PASS scope=tab: tab1 hides tab2-only d.txt
+PASS multitab: tab1 refreshed after badd
+PASS multitab: tab2 tree refreshed after badd
+PASS multitab: refresh keeps current window
+PASS go: stays in tree
+PASS go: opened c in prev window
+PASS gi: split created, cursor in tree
+PASS gi: split shows c
+PASS gs: vsplit created, cursor in tree
+PASS gs: vsplit shows c
+PASS t: new tab focused with c
+PASS T: focus stays in original tab
+PASS T: background tab shows c
+PASS <CR> opens c in prev window
+PASS <2-LeftMouse> opens c
+PASS <LeftRelease> mode3 opens c
+PASS <LeftRelease> mode1 no-op on buffer line
+PASS <LeftRelease> mode3 file node uses original handler
+PASS QuitOnOpen closes tree on open
+PASS o on updir line goes up
+PASS updir restored via chRootCwd
+PASS help line no-op for go/o
+PASS anchor: cursor stays on c after delete above
+PASS anchor: tree cursor follows root shift
+PASS layout: updir survives in-place refresh
+PASS d with confirm=0 force-deletes modified
+PASS D wipes out buffer
+PASS d deletes clean buffer
+PASS rename changes buffer name
+PASS rename refreshed section
+PASS rename E95 caught, name unchanged
+PASS rename E95 leaves tree intact
+PASS gb on tree line keeps core jumpToBookmarks
+PASS gb hides section
+PASS gb shows section again
+PASS command toggle hides
+PASS command toggle shows
+PASS menu: submenu registered with children
+PASS menu: active on buffer line
+PASS menu: inactive on help line
+PASS menu: active on file node with buffer
+PASS menu: submenu in default menu on file node
+PASS menu-driven open on buffer line
+PASS menu-driven delete on buffer line
+PASS menu-driven open via submenu on file node
+PASS scope command cycles to tab
+PASS scope command cycles back to all
+PASS scope command rejects invalid arg
+PASS refresh command keeps section
+PASS no W10 readonly warning on in-place refresh
